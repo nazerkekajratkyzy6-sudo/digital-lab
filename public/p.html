@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe Coding — Жұмыс / Работа</title>
+<link rel="stylesheet" href="/css/base.css">
+</head>
+<body>
+<div class="wrap" id="app"><p class="center muted" style="margin-top:60px">…</p></div>
+<script src="/vendor/qrcode.js"></script>
+<script src="/js/common.js"></script>
+<script>
+(function () {
+  var L = DL.L, esc = DL.esc, id = (location.pathname.match(/\/p\/([a-z0-9]+)/) || location.search.match(/id=([a-z0-9]+)/) || [])[1];
+  var app = document.getElementById('app');
+  function sw() { return '<div class="row" style="justify-content:flex-end"><button class="chip" aria-pressed="' + (DL.lang === 'kk') + '" data-l="kk">Қаз</button><button class="chip" aria-pressed="' + (DL.lang === 'ru') + '" data-l="ru">Рус</button></div>'; }
+  function fail(m) { app.innerHTML = '<div class="card"><h2>' + L('Жұмыс табылмады', 'Работа не найдена') + '</h2><p class="muted">' + esc(m || '') + '</p></div>'; }
+  if (!id) return fail();
+  DL.api('product', { query: { id: id } }).then(function (d) {
+    var x = d.item, t = DL.tech(x.tech), open = x.url ? DL.safeUrl(x.url) : '/app/' + x.id, link = location.origin + '/p/' + x.id;
+    app.innerHTML = sw() + '<div class="hero"><div class="badge">' + esc(DL.techName(x.tech)) + '</div><h1 style="margin-top:8px">' + esc(x.title) + '</h1><p><b>' + esc(x.author) + '</b><br><span class="muted">' + esc(x.school) + '</span></p>' +
+      '<div class="row"><span class="badge gold">' + esc(DL.aiName(x.ai)) + '</span><span class="badge ' + (x.format === 'offline' ? 'gold' : 'green') + '">' + (x.format === 'offline' ? 'Offline' : 'Online') + '</span>' + (x.subject ? '<span class="badge gray">' + esc(x.subject) + (x.grade ? ', ' + esc(x.grade) : '') + '</span>' : '') + '</div></div>' +
+      (x.description ? '<div class="card"><p>' + esc(x.description) + '</p></div>' : '') +
+      '<div class="card"><div class="row"><a class="btn grow" target="_blank" rel="noopener" href="' + esc(open) + '">' + L('Жұмысты ашу ↗', 'Открыть работу ↗') + '</a>' + (x.has_html ? '<a class="btn sec" href="/api/download?id=' + x.id + '&kind=html">' + L('HTML жүктеу', 'Скачать HTML') + '</a>' : '') + '</div>' +
+      (x.has_html ? '<iframe title="work" sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock" src="/app/' + x.id + '" style="width:100%;height:420px;border:1px solid var(--line);border-radius:12px;margin-top:12px;background:#fff"></iframe>' : '') + '</div>' +
+      (x.prompt ? '<div class="card"><h3>' + L('Қолданылған промпт', 'Использованный промпт') + '</h3><pre class="prompt">' + esc(x.prompt) + '</pre><div class="row"><button class="btn sec sm" id="cp">' + L('Көшіру', 'Копировать') + '</button><a class="btn sec sm" href="/api/download?id=' + x.id + '&kind=prompt">' + L('.txt жүктеу', 'Скачать .txt') + '</a></div></div>' : '') +
+      '<div class="card center"><div id="qr"></div><p class="small muted">' + esc(link) + '</p><button class="btn ghost sm" id="shr">' + L('Сілтемені көшіру', 'Скопировать ссылку') + '</button></div>';
+    DL.qrInto(document.getElementById('qr'), link, 220);
+    var cp = document.getElementById('cp'); if (cp) cp.onclick = function () { DL.copy(x.prompt).then(function () { DL.toast(L('Көшірілді', 'Скопировано')); }); };
+    document.getElementById('shr').onclick = function () { DL.copy(link).then(function () { DL.toast(L('Сілтеме көшірілді', 'Ссылка скопирована')); }); };
+    app.addEventListener('click', function (e) { var l = e.target.getAttribute && e.target.getAttribute('data-l'); if (l) { DL.setLang(l); location.reload(); } });
+  }).catch(function (e) { fail(e.message); });
+})();
+</script>
+</body>
+</html>

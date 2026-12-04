@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vibe Coding — Presenter</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:#0F172A;background:#F5F9FF}
+#stage{position:absolute;inset:0;padding:3vh 4vw 6vh;display:flex;flex-direction:column}
+h1{font-size:5.4vh;margin:0 0 1.2vh;line-height:1.1}
+h2{font-size:4vh;margin:0 0 1vh}
+.sub{font-size:2.6vh;color:#64748B}
+.top{display:flex;align-items:center;gap:2vw;margin-bottom:2vh}
+.top .logo{font-weight:800;font-size:3vh;color:#2563EB;letter-spacing:.02em}
+.top .grow{flex:1}
+.pill{background:#fff;border:1px solid #E2E8F0;border-radius:1vh;padding:.8vh 1.6vw;font-size:2.4vh;box-shadow:0 .4vh 1.4vh rgba(20,60,80,.08)}
+.pill b{color:#2563EB}
+.welcome{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;gap:4vw}.welcome .wl{flex:1;min-width:0}.welcome .wr{flex:0 0 auto;text-align:center;max-width:42vw}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
+.bigtxt{font-size:7vh;font-weight:800;line-height:1.1;max-width:88vw}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:2vh;box-shadow:0 .8vh 3vh rgba(20,60,80,.1);padding:2.2vh 2vw}
+.grid{flex:1;min-height:0;display:grid;gap:1.8vh 1.6vw;align-content:start}
+.tc{display:flex;align-items:center;gap:1.2vw}
+.tc .ic{font-size:2.6vh;font-weight:700;letter-spacing:.1em;color:#2563EB;background:#EAF2FF;border-radius:1vh;padding:1.4vh 1.6vh;min-width:7vh;text-align:center}.mono{font-weight:700;letter-spacing:.1em}.tc b{font-size:3.2vh}.tc .n{margin-left:auto;font-size:6vh;font-weight:800;color:#2563EB}
+.bar{height:1.6vh;background:#E2E8F0;border-radius:9px;overflow:hidden;margin-top:.8vh}.bar i{display:block;height:100%;background:#2563EB}
+.btn{display:inline-block;border:0;border-radius:1.2vh;background:#2563EB;color:#fff;font-size:3.2vh;font-weight:700;padding:1.8vh 3vw;cursor:pointer;text-decoration:none;}
+.btn.sec{background:#fff;color:#1D4ED8;border:.3vh solid #2563EB;box-shadow:none}
+.btn.sm{font-size:2.4vh;padding:1.1vh 1.6vw}
+.badge{display:inline-block;background:#EAF2FF;color:#1D4ED8;border-radius:99px;padding:.4vh 1vw;font-size:2.2vh;font-weight:600}
+.badge.g{background:#E0F2FE;color:#075985}
+.gal{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(24vw,1fr));gap:1.6vh 1.4vw;align-content:start;overflow:hidden}
+.gcard{cursor:pointer;padding:0;overflow:hidden;animation:pop .5s both}
+.gcard .cv{height:13vh;display:flex;align-items:center;justify-content:center;font-size:7vh;background-size:cover;background-position:center}
+.gcard .bd{padding:1.4vh 1.2vw}.gcard b{font-size:2.8vh;display:block}.gcard span{font-size:2.2vh;color:#64748B}
+@keyframes pop{from{opacity:0;transform:translateY(2vh) scale(.97)}to{opacity:1;transform:none}}
+.work{flex:1;min-height:0;display:flex;gap:2vw}
+.work .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.work iframe{flex:1;width:100%;border:0;border-radius:1.6vh;background:#fff;box-shadow:0 .8vh 3vh rgba(20,60,80,.12)}
+.work .side{width:24vw;text-align:center}
+#qrbox canvas{width:100%!important;height:auto!important;border-radius:1.4vh;border:.3vh solid #E2E8F0}
+.timer{font-size:7vh;font-weight:800;color:#1D4ED8;font-variant-numeric:tabular-nums}
+.timer.low{color:#B91C1C}
+#toastNew{position:fixed;left:50%;top:4vh;transform:translate(-50%,-14vh);background:#1D4ED8;color:#fff;font-size:3.4vh;font-weight:700;border-radius:2vh;padding:1.6vh 3vw;box-shadow:0 1vh 3vh rgba(0,0,0,.2);transition:transform .5s;z-index:20}
+#toastNew.show{transform:translate(-50%,0)}
+.nom{animation:pop .7s both}
+#cloud{position:relative;flex:1;min-height:0}
+#cloud span{position:absolute;white-space:nowrap;font-weight:700;transition:all 1s ease;animation:fadein 1.2s both;line-height:1}
+@keyframes fadein{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+#fs{position:fixed;right:1vw;bottom:1vh;opacity:.4;font-size:2vh;background:#fff;border:1px solid #E2E8F0;border-radius:1vh;padding:.6vh 1vw;cursor:pointer;z-index:30}
+#fs:hover{opacity:1}
+#conn{position:fixed;left:1vw;bottom:1vh;font-size:1.8vh;color:#B91C1C;z-index:30}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="toastNew"></div>
+<canvas id="confetti"></canvas>
+<button id="fs" title="Fullscreen">⛶</button>
+<div id="conn"></div>
+<script src="/vendor/qrcode.js"></script>
+<script src="/js/common.js"></script>
+<script src="/js/board.js"></script>
+</body>
+</html>

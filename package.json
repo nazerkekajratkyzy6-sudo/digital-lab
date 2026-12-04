@@ -1,0 +1,17 @@
+{
+  "name": "digital-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Digital Lab — платформа практического мастер-класса (Vercel + Neon)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/test-api.js",
+    "dev": "node scripts/dev-server.js 3100",
+    "schema": "node scripts/make-schema.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
+}
