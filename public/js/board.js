@@ -13,16 +13,23 @@
 
   function shortLink() { return location.host + '/'; }
   function scWelcome() {
-    var s = B.st, c = s.settings, rec = (s.recent || []).slice(0, 6);
+    var s = B.st, c = s.settings, rec = (s.recent || []).slice(0, 40);
     return '<div class="top"><div class="logo">' + esc(c.org || '') + '</div><div class="grow"></div><div class="pill">' + esc(c.date) + (c.time ? ' | ' + esc(c.time) : '') + '</div></div>' +
       '<div class="welcome"><div class="wl"><div class="sub" style="font-size:2.6vh">' + esc(c.seminar || '') + '</div><h1 style="font-size:5.6vh;margin:1.2vh 0">' + L('Шеберлік сабағына қош келдіңіздер!', 'Добро пожаловать на мастер-класс!') + '</h1>' +
       '<div class="bigtxt" style="font-size:3.8vh;color:#1D4ED8;max-width:none;margin-top:1vh">' + esc(c.topic) + '</div>' +
       (c.goal ? '<div class="sub" style="margin-top:2vh;font-size:2.4vh;max-width:44vw">' + esc(c.goal) + '</div>' : '') + '<div class="sub" style="margin-top:2.4vh;font-weight:600;color:#0F172A">' + L('Көру — түсіну — жоспарлау — жасау — бөлісу', 'Увидеть — понять — спланировать — создать — поделиться') + '</div>' +
       '<div class="card" style="margin-top:3vh;display:inline-block;min-width:24vw"><div class="sub">' + L('Тіркелгендер', 'Зарегистрировано') + '</div><div style="font-size:9vh;font-weight:800;color:#2563EB;line-height:1">' + s.counts.total + '</div>' +
-      (rec.length ? '<div class="sub" style="font-size:2.2vh;margin-top:1vh">' + rec.map(esc).join(' · ') + '</div>' : '') + '</div></div>' +
+      '</div>' + (rec.length ? '<div style="margin-top:2vh;display:flex;flex-wrap:wrap;gap:.8vh .6vw;max-height:30vh;overflow:hidden">' + rec.map(function (n) { return '<span class="pill" style="font-size:2vh;padding:.6vh 1vw">' + esc(n) + '</span>'; }).join('') + '</div>' : '') + '</div>' +
       '<div class="wr"><div class="card" style="padding:2vh"><div id="qrbox" data-qr="' + esc(location.origin + '/') + '" style="width:38vh"></div></div><div class="sub" style="margin-top:2vh;font-size:2.6vh;color:#0F172A">' + L('QR-кодты сканерлеп, шеберлік сабағына қосылыңыз', 'Отсканируйте QR-код и присоединяйтесь к мастер-классу') + '</div><div class="sub" style="font-size:3vh;font-weight:700;color:#1D4ED8;margin-top:1vh">' + esc(shortLink()) + '</div></div></div>';
   }
   function scQr() { return scWelcome(); }
+  function scTitle() {
+    var c = B.st.settings;
+    return '<div class="top"><div class="logo">' + esc(c.org || '') + '</div><div class="grow"></div><div class="pill">' + esc(c.date || '') + (c.time ? ' | ' + esc(c.time) : '') + '</div></div>' +
+      '<div class="center" style="flex:1"><div class="sub" style="font-size:2.6vh;font-weight:600">' + esc(c.seminar || '') + '</div><div class="sub" style="font-size:2.4vh;margin-top:3vh;letter-spacing:.08em;text-transform:uppercase;color:#1D4ED8;font-weight:700">' + L('Шеберлік сабағы', 'Мастер-класс') + '</div>' +
+      '<h1 style="font-size:7.4vh;max-width:80vw;margin-top:1.4vh;line-height:1.12">' + esc(c.topic || '') + '</h1>' + (c.goal ? '<div class="sub" style="font-size:2.6vh;max-width:64vw;margin-top:2.4vh">' + esc(c.goal) + '</div>' : '') +
+      '<div style="width:12vw;height:.5vh;background:#2563EB;border-radius:1vh;margin:4vh 0 3vh"></div>' + (c.author ? '<div style="font-size:3.4vh;font-weight:700">' + esc(c.author) + '</div>' : '') + '<div class="sub" style="font-size:2.4vh;margin-top:.8vh">' + L('Көру — түсіну — жоспарлау — жасау — бөлісу', 'Увидеть — понять — спланировать — создать — поделиться') + '</div></div>';
+  }
   function scStats() {
     var c = B.st.counts, tcount = Object.keys(B.st.techCounts).length, tot = c.total || 1;
     function k(n, l, of) { return '<div class="card" style="text-align:center"><div style="font-size:10vh;font-weight:800;color:#2563EB;line-height:1">' + n + '</div><div class="sub">' + l + '</div>' + (of != null ? '<div class="bar"><i style="width:' + Math.min(100, Math.round(n / tot * 100)) + '%"></i></div>' : '') + '</div>'; }
@@ -95,7 +102,7 @@
     var s = B.st; if (!s) return;
     var screen = B.local ? 'work' : s.board_screen, html = ''; if (!B.local && screen === 'work') B.showPrompt = false;
     if (B.local && B.local.product) { s = B.st = Object.assign({}, B.st, { product: B.local.product }); }
-    switch (screen) { case 'qr': html = scQr(); break; case 'stats': html = scStats(); break; case 'demo': html = scDemo(); break; case 'groups': html = scGroups(); break; case 'gallery': html = scGallery(); break; case 'work': case 'workprompt': case 'workfull': html = scWork(); break; case 'qrwork': html = scQrWork(); break; case 'voting': html = scVoting(); break; case 'nominations': html = scNominations(); break; case 'ustaz': html = scUstaz(); break; case 'cloud': html = scCloud(); break; case 'thanks': html = scThanks(); break; case 'week': html = scWeek(); break; default: html = scWelcome(); }
+    switch (screen) { case 'qr': html = scQr(); break; case 'title': html = scTitle(); break; case 'stats': html = scStats(); break; case 'demo': html = scDemo(); break; case 'groups': html = scGroups(); break; case 'gallery': html = scGallery(); break; case 'work': case 'workprompt': case 'workfull': html = scWork(); break; case 'qrwork': html = scQrWork(); break; case 'voting': html = scVoting(); break; case 'nominations': html = scNominations(); break; case 'ustaz': html = scUstaz(); break; case 'cloud': html = scCloud(); break; case 'thanks': html = scThanks(); break; case 'week': html = scWeek(); break; default: html = scTitle(); }
     $stage.innerHTML = (B.local ? '<div style="position:absolute;right:4vw;top:3vh;z-index:5"><button class="btn sec sm" data-act="back">← ' + L('Артқа', 'Назад') + '</button></div>' : '') + html;
     var qb = document.getElementById('qrbox');
     if (!qb) { /* qr по атрибуту */ }
@@ -162,11 +169,45 @@
       if (s.board_screen !== (B.prevScreen || s.board_screen) || s.board_ref !== B.prevRef) B.local = null;
       B.prevScreen = s.board_screen; B.prevRef = s.board_ref;
       if (sig !== B.sig) { B.sig = sig; render(); }
+      if (typeof hcRender === 'function') hcRender();
       if (s.board_screen === 'cloud' && !B.local) return DL.api('cloud').then(function (c) { if (!c.frozen || !B.cloud) { B.cloud = c; drawCloud(); } });
     }).catch(function () { document.getElementById('conn').textContent = L('Байланыс жоқ — қайта жалғануда…', 'Нет связи — переподключение…'); return false; });
   }
+
+  /* ---------- панель ведущего на доске (только после входа) ---------- */
+  var HC = { admin: true, open: true };
+  function hcApi(a, body) { return DL.api(a, { body: body || {} }).then(function () { return poll(); }).catch(function (e) { alert(e.message); }); }
+  function hcRender() {
+    var el = document.getElementById('hc'), tg = document.getElementById('hctog');
+    if (!HC.admin || !HC.open || !B.st) { HC.sig = ''; el.className = 'hide'; el.innerHTML = ''; document.body.className = ''; tg.textContent = HC.admin ? '⚙ ' + L('Басқару', 'Управление') : '⚙'; return; }
+    var s = B.st, i = -1; DL.STAGES.forEach(function (x, k) { if (x[0] === s.stage) i = k; });
+    var left = DL.timerLeft(s);
+    el.className = ''; document.body.className = 'hcon'; tg.textContent = '✕';
+    var paused = s.timer_paused != null && !s.timer_end;
+    var sg = JSON.stringify([s.stage, s.board_screen, s.board_ref, s.voting, s.results_shown, !!s.timer_end, paused, DL.lang]); if (sg === HC.sig && el.innerHTML) return; HC.sig = sg;
+    var h = '<button data-hc="prev">←</button><span class="st">' + (i + 1) + '/15 · ' + esc(DL.stageName(s.stage, DL.lang)) + '</span>' + (s.stage === 'register' && s.board_screen !== 'qr' ? '<button class="pri" data-hc="toqr">QR ' + L('тіркеу', 'регистрация') + ' →</button>' : '<button class="pri" data-hc="next">' + L('Келесі', 'Далее') + ' →</button>') +
+      '<span data-tf="timer_end" style="min-width:5vw;text-align:center;font-weight:700">' + (left != null ? DL.fmtTime(left) : '—') + '</span>' +
+      (paused ? '<button data-hc="resume">▶</button>' : (s.timer_end ? '<button data-hc="pause">❚❚</button>' : '<button data-hc="tstart">▶</button>')) + '<button data-hc="plus">+1</button><button data-hc="minus">−1</button>' +
+      '<span class="grow"></span>';
+    if (['showcase', 'present', 'submit'].indexOf(s.stage) >= 0 || ['gallery', 'work', 'workprompt', 'workfull', 'qrwork'].indexOf(s.board_screen) >= 0)
+      h += '<button data-hc="gal">' + L('Галерея', 'Галерея') + '</button><button data-hc="wprev">‹</button><button class="gold" data-hc="wnext">' + L('Келесі жұмыс', 'След. работа') + ' ›</button><button data-hc="wrand">' + L('Кездейсоқ', 'Случайно') + '</button>' + (s.board_ref ? '<button data-hc="wprompt">' + L('Промпт', 'Промпт') + '</button><button data-hc="wfull">⛶ ' + L('Жұмыс', 'Работа') + '</button><button data-hc="wqr">QR</button>' : '');
+    if (s.stage === 'vote' || s.stage === 'result') h += (s.voting === 'open' ? '<button class="gold" data-hc="vclose">' + L('Дауыс беруді аяқтау', 'Завершить голосование') + '</button>' : '<button class="gold" data-hc="vopen">' + L('Дауыс беруді бастау', 'Начать голосование') + '</button>') + '<button data-hc="res">' + (s.results_shown ? L('Нәтижені жасыру', 'Скрыть итоги') : L('Нәтижені көрсету', 'Показать итоги')) + '</button>';
+    if (s.stage === 'end' && s.settings.weekFeedback) h += '<button data-hc="week">' + L('Апталық қорытынды QR', 'QR итогов недели') + '</button>';
+    h += '<select data-hc="screen" aria-label="screen"><option value="">' + L('Экран…', 'Экран…') + '</option>' + [['welcome', 'Титул'], ['qr', 'QR тіркеу'], ['stats', 'Статистика'], ['demo', 'Дайын ресурс'], ['groups', 'Іс-шара түрлері'], ['gallery', 'Галерея'], ['voting', 'Дауыс беру'], ['nominations', 'Нәтиже'], ['ustaz', 'Ұстаз Промпт'], ['cloud', 'Ойлар бұлты'], ['thanks', 'Қорытынды'], ['week', 'Апталық қорытынды']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>';
+    el.innerHTML = h;
+  }
+  document.getElementById('hctog').onclick = function () { HC.open = !HC.open; hcRender(); };
+  document.getElementById('hc').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-hc]') : null; if (!b || b.tagName === 'SELECT') return;
+    var a = b.getAttribute('data-hc'), s = B.st, ref = s.board_ref;
+    var m = { toqr: ['a_board', { screen: 'qr' }], prev: s.stage === 'register' || (s.stage === 'discovery' && false) ? ['a_board', { screen: 'welcome' }] : ['a_stage', { dir: 'prev' }], next: ['a_stage', { dir: 'next' }], pause: ['a_timer', { op: 'pause' }], resume: ['a_timer', { op: 'resume' }], tstart: ['a_timer', { op: 'start' }], plus: ['a_timer', { op: 'add', sec: 60 }], minus: ['a_timer', { op: 'add', sec: -60 }],
+      gal: ['a_board', { screen: 'gallery' }], wprev: ['a_seq', { dir: 'prev' }], wnext: ['a_seq', { dir: 'next' }], wrand: ['a_random', {}], wprompt: ['a_board', { screen: s.board_screen === 'workprompt' ? 'work' : 'workprompt', ref: ref }], wfull: ['a_board', { screen: s.board_screen === 'workfull' ? 'work' : 'workfull', ref: ref }], wqr: ['a_board', { screen: s.board_screen === 'qrwork' ? 'work' : 'qrwork', ref: ref }],
+      vopen: ['a_voting', { voting: 'open' }], vclose: ['a_voting', { voting: 'closed' }], res: ['a_voting', { results_shown: !s.results_shown }], week: ['a_board', { screen: 'week' }] }[a];
+    if (m) hcApi(m[0], m[1]);
+  });
+  document.getElementById('hc').addEventListener('change', function (e) { if (e.target.getAttribute('data-hc') === 'screen' && e.target.value) hcApi('a_board', { screen: e.target.value }); });
   poll(); DL.loop(function () { return poll(); }, function () { return 3000; });
-  setInterval(function () { if (!B.st) return; var els = document.querySelectorAll('[data-tf]'); for (var i = 0; i < els.length; i++) { var l = DL.timerLeft(B.st, els[i].getAttribute('data-tf')); if (l == null) continue; els[i].textContent = DL.fmtTime(l); els[i].className = 'timer' + (l < 10 ? ' low' : ''); } }, 500);
+  setInterval(function () { if (!B.st) return; var els = document.querySelectorAll('[data-tf]'); for (var i = 0; i < els.length; i++) { var l = DL.timerLeft(B.st, els[i].getAttribute('data-tf')); if (l == null) continue; els[i].textContent = DL.fmtTime(l); if (!(els[i].closest && els[i].closest('#hc'))) els[i].className = 'timer' + (l < 10 ? ' low' : ''); } }, 500);
   window.addEventListener('resize', function () { B.cloudSig = ''; drawCloud(); });
 
 })();

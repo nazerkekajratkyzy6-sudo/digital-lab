@@ -53,6 +53,15 @@ h2{font-size:4vh;margin:0 0 1vh}
 #fs:hover{opacity:1}
 #conn{position:fixed;left:1vw;bottom:1vh;font-size:1.8vh;color:#B91C1C;z-index:30}
 canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hc{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:.8vw;padding:.9vh 1.2vw;background:rgba(255,255,255,.97);border-top:1px solid #E2E8F0;box-shadow:0 -.4vh 2vh rgba(15,23,42,.08);font-size:1.9vh;flex-wrap:wrap;transition:transform .25s}
+#hc.hide{transform:translateY(100%)}
+#hc button,#hc select{font:inherit;font-size:1.9vh;border-radius:.9vh;border:1px solid #CBD5E1;background:#fff;color:#0F172A;padding:.8vh 1vw;cursor:pointer;min-height:4.6vh}
+#hc button.pri{background:#2563EB;border-color:#2563EB;color:#fff;font-weight:700}
+#hc button.gold{background:#EAF2FF;border-color:#2563EB;color:#1D4ED8;font-weight:700}
+#hc .st{font-weight:700;color:#1D4ED8;min-width:14vw;text-align:center}
+#hc .grow{flex:1}
+#hctog{position:fixed;right:1vw;top:1vh;opacity:.6;z-index:41;font-size:1.8vh;border-radius:.9vh;border:1px solid #CBD5E1;background:#fff;color:#64748B;padding:.6vh .9vw;cursor:pointer}
+body.hcon #stage{padding-bottom:12vh}
 </style>
 </head>
 <body>
@@ -60,6 +69,8 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:10}
 <div id="toastNew"></div>
 <canvas id="confetti"></canvas>
 <button id="fs" title="Fullscreen">⛶</button>
+<button id="hctog" title="Басқару">⚙</button>
+<div id="hc" class="hide"></div>
 <div id="conn"></div>
 <script src="/vendor/qrcode.js"></script>
 <script src="/js/common.js"></script>

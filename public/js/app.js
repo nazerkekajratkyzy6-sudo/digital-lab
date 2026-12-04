@@ -104,7 +104,7 @@
       '<label class="f" for="f_subject">' + L('Пәні', 'Предмет') + '</label><input type="text" id="f_subject" data-f="subject" list="subjects" value="' + esc(v('subject', L('Математика', 'Математика'))) + '"><datalist id="subjects"><option value="Математика"><option value="Информатика"><option value="Физика"><option value="Қазақ тілі"><option value="Русский язык"><option value="Ағылшын тілі"><option value="Бастауыш сынып"></datalist>' +
       '<div class="info small" style="margin-top:14px">' + L('Жүргізуші сіздің аты-жөніңізді, мектебіңізді, таңдаған іс-шара түріңізді және жұмыс барысын көреді. Жұмысыңыз бен промптыңыз әріптестерге тек сіздің келісіміңізбен жарияланады. Пошта, телефон нөмірі және құпиясөз сұралмайды.', 'Ведущий видит ваше имя, школу, выбранный формат и ход работы. Ваша работа и промпт публикуются для коллег только с вашего согласия. Почта, телефон и пароль не требуются.') + '</div>' +
       '<label class="row" style="margin:12px 0;gap:10px;align-items:flex-start"><input type="checkbox" id="f_agree" data-f="agree" style="width:24px;height:24px;margin-top:2px" ' + (v('agree') ? 'checked' : '') + '><span>' + L('Осы деректердің жүргізушіге көрінуімен келісемін', 'Согласен(на) с тем, что эти данные видны ведущему') + '</span></label>' +
-      '<label class="row" style="margin:4px 0 12px;gap:10px;align-items:flex-start"><input type="checkbox" data-f="showname" style="width:24px;height:24px;margin-top:2px" ' + (v('showname') ? 'checked' : '') + '><span class="muted">' + L('Аты-жөнімнің үлкен экранда көрсетілуіне келісемін (міндетті емес)', 'Согласен(на) показать моё имя на большом экране (необязательно)') + '</span></label>' +
+      '<label class="row" style="margin:4px 0 12px;gap:10px;align-items:flex-start"><input type="checkbox" data-f="showname" style="width:24px;height:24px;margin-top:2px" ' + (v('showname', true) ? 'checked' : '') + '><span class="muted">' + L('Аты-жөнімнің үлкен экранда көрсетілуіне келісемін (міндетті емес)', 'Согласен(на) показать моё имя на большом экране (необязательно)') + '</span></label>' +
       '<button class="btn block" data-act="register"' + (S.busy ? ' disabled' : '') + '>' + L('Бастау', 'Начать') + '</button>' +
       '<p class="center small" style="margin-top:14px"><a href="#" data-act="go" data-v="join">' + L('Басқа құрылғыдан жалғастыру (код)', 'Продолжить с другого устройства (код)') + '</a></p></div>';
   }
@@ -484,7 +484,7 @@
       case 'dev': set('device', val); render(); break;
       case 'register':
         if (S.busy) return; S.busy = true; S.err = ''; render();
-        DL.api('register', { body: { name: v('name'), school: v('school', cfg().school || ''), subject: v('subject', L('Математика', 'Математика')), device: (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : 'laptop'), show_name: !!v('showname'), agree: !!v('agree'), lang: DL.lang } }).then(function (d) {
+        DL.api('register', { body: { name: v('name'), school: v('school', cfg().school || ''), subject: v('subject', L('Математика', 'Математика')), device: (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : 'laptop'), show_name: !!v('showname', true), agree: !!v('agree'), lang: DL.lang } }).then(function (d) {
           DL.lsSet('dl_token', d.token); return DL.api('me');
         }).then(function (d) { applyData(d); S.busy = false; S.f = {}; go('discovery'); }).catch(fail); break;
       case 'join':

@@ -69,7 +69,7 @@ async function publicState(ev) {
   (await q("SELECT techs FROM prompts WHERE techs IS NOT NULL")).forEach(r => { try { JSON.parse(r.techs).forEach(x => techUse[x] = (techUse[x] || 0) + 1); } catch (e) {} });
   const ac = await q('SELECT ai, count(*)::int n FROM participants WHERE ai IS NOT NULL GROUP BY ai');
   const aiCounts = {}; ac.forEach(r => aiCounts[r.ai] = r.n);
-  const recent = (await q('SELECT name FROM participants WHERE show_name ORDER BY created_at DESC LIMIT 8')).map(r => r.name);
+  const recent = (await q('SELECT name FROM participants WHERE show_name ORDER BY created_at DESC LIMIT 80')).map(r => r.name);
   return {
     stage: ev.stage, stage_started_at: ev.stage_started_at, timer_end: ev.timer_end, timer_sec: ev.timer_sec, timer_paused: ev.timer_paused, total_end: ev.total_end, total_paused: ev.total_paused, event_no: ev.event_no,
     board_screen: ev.board_screen, board_ref: ev.board_ref, board_timer_end: ev.board_timer_end, board_timer_sec: ev.board_timer_sec,
@@ -534,7 +534,7 @@ AD.a_timer = async (req) => {
 };
 AD.a_board = async (req) => {
   const d = req.body || {};
-  const screens = ['welcome', 'qr', 'stats', 'demo', 'groups', 'gallery', 'work', 'workprompt', 'workfull', 'voting', 'nominations', 'ustaz', 'cloud', 'thanks', 'qrwork', 'week'];
+  const screens = ['welcome', 'title', 'qr', 'stats', 'demo', 'groups', 'gallery', 'work', 'workprompt', 'workfull', 'voting', 'nominations', 'ustaz', 'cloud', 'thanks', 'qrwork', 'week'];
   if (!screens.includes(d.screen)) throw fail(400, 'Белгісіз экран');
   const sec = parseInt(d.timer, 10) || 0;
   await q("UPDATE event SET board_screen=$1, board_ref=$2, board_timer_sec=$3, board_timer_end=CASE WHEN $3>0 THEN now() + ($3 || ' seconds')::interval ELSE NULL END WHERE id=1", [d.screen, d.ref ? s(d.ref, 20) : null, sec]);
@@ -566,7 +566,7 @@ AD.a_seq = async (req) => {
 AD.a_settings = async (req) => {
   const d = req.body || {}; const ev = await getEvent();
   const cur = ev.settings || {};
-  const allow = ['title', 'org', 'school', 'date', 'seminar', 'time', 'topic', 'lessons', 'ustazSite', 'ustazBase', 'goal', 'noms', 'timings', 'totalMin', 'weekFeedback'];
+  const allow = ['title', 'org', 'school', 'date', 'seminar', 'time', 'topic', 'lessons', 'ustazSite', 'ustazBase', 'goal', 'noms', 'timings', 'totalMin', 'weekFeedback', 'author'];
   const next = Object.assign({}, cur);
   allow.forEach(k => { if (d[k] !== undefined) next[k] = d[k]; });
   if (next.ustazSite && !/^https?:\/\//.test(next.ustazSite)) throw fail(400, 'Ұстаз Промпт сілтемесі http(s):// деп басталуы керек');
@@ -674,7 +674,8 @@ module.exports = async (req, res) => {
     await ensure();
     let fn = H[action];
     if (!fn && AD[action]) {
-      if (!A.isAdmin(req)) throw fail(401, 'Рұқсат жоқ');
+      const HOST_OK = ['a_stage', 'a_timer', 'a_board', 'a_seq', 'a_random', 'a_voting', 'a_cloud'];
+      if (!A.isAdmin(req) && !HOST_OK.includes(action)) throw fail(401, 'Рұқсат жоқ');
       fn = AD[action];
     }
     if (!fn) throw fail(404, 'Белгісіз әрекет');
