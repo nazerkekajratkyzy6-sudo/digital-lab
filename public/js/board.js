@@ -42,17 +42,17 @@
     var meta = [x.subject, x.grade ? x.grade + ' ' + L('сынып', 'класс') : ''].filter(Boolean).join(' · ');
     return head(L('Цифрлық сабақ үлгісі', 'Образец цифрового урока')) + '<div class="center" style="align-items:flex-start;text-align:left;max-width:80vw;margin:0 auto"><div class="sub" style="font-size:3vh">' + esc(meta) + '</div><h1 style="font-size:6.4vh;margin:1vh 0">' + esc(x.title) + '</h1>' +
       (x.topic ? '<div style="font-size:3.4vh;color:#1D4ED8;font-weight:600">' + esc(x.topic) + '</div>' : '') + (x.desc ? '<div class="sub" style="margin-top:2vh;max-width:70vw">' + esc(x.desc) + '</div>' : '') +
-      '<div style="margin-top:4vh"><a class="btn" target="_blank" rel="noopener" href="' + esc(x.url) + '">' + L('Сабақты ашу', 'Открыть урок') + '</a> <button class="btn sec" data-act="lessonfs" data-v="' + idx + '">' + L('Толық экран', 'Полный экран') + '</button></div></div>' +
+      '<div style="margin-top:4vh"><button class="btn" data-act="lessonfs" data-v="' + idx + '">' + L('Сабақты ашу', 'Открыть урок') + '</button></div></div>' +
       (ls.length > 1 ? '<div style="text-align:center;margin-top:2vh">' + ls.map(function (y, i) { return '<button class="btn sec sm" style="margin:0 .5vw' + (i === idx ? ';border-color:#2563EB' : '') + '" data-act="lessonpick" data-v="' + i + '">' + esc(y.title) + '</button>'; }).join('') + '</div>' : '');
   }
   function scGroups() {
     var tc = B.st.techCounts, total = B.st.counts.total || 1;
-    return head(L('Іс-шара түрлері бойынша', 'Распределение по форматам')) + '<div class="grid" style="grid-template-columns:repeat(4,1fr);align-content:center">' + DL.TECHS.map(function (t) { var n = tc[t.id] || 0; return '<div class="card"><div class="tc"><div class="ic">' + '<span class="mono">' + t.icon + '</span>' + '</div><b>' + esc(DL.techName(t.id)) + '</b><span class="n">' + n + '</span></div><div class="bar"><i style="width:' + Math.round(n / total * 100) + '%"></i></div></div>'; }).join('') + '</div>';
+    return head(L('Іс-шара түрлері — көрсету үшін басыңыз', 'Форматы — нажмите, чтобы показать')) + '<div class="grid" style="grid-template-columns:repeat(4,1fr);align-content:center">' + DL.TECHS.map(function (t) { var n = tc[t.id] || 0; return '<div class="card" data-act="demofmt" data-v="' + t.id + '" style="cursor:pointer"><div class="tc"><div class="ic">' + '<span class="mono">' + t.icon + '</span>' + '</div><b>' + esc(DL.techName(t.id)) + '</b><span class="n">' + n + '</span></div><div class="bar"><i style="width:' + Math.round(n / total * 100) + '%"></i></div></div>'; }).join('') + '</div>';
   }
   function scGallery() {
     var g = B.st.gallery || [];
     var c = B.st.counts;
-    return head(L('Цифрлық жұмыстар галереясы', 'Галерея цифровых работ')) + '<div style="display:flex;gap:2vw;margin-bottom:1.6vh">' + [[c.total, L('қатысушы', 'участников')], [c.submitted || 0, L('жіберілген жұмыс', 'отправлено работ')], [c.ready || 0, L('дайын ресурс', 'готовых ресурсов')]].map(function (x) { return '<div class="pill" style="font-size:2.2vh"><b>' + x[0] + '</b> ' + x[1] + '</div>'; }).join('') + '</div>' + (g.length ? '<div class="gal">' + g.slice(0, 12).map(function (x, i) { var t = DL.tech(x.tech); return '<div class="card gcard" data-open="' + x.id + '" style="animation-delay:' + (i * 60) + 'ms"><div class="cv" style="background-image:' + (x.cover ? 'url(' + x.cover + ')' : 'linear-gradient(135deg,#EAF2FF,#2563EB)') + ';font-size:2.4vh;font-weight:700;color:#fff">' + (x.cover ? '' : esc(DL.techName(x.tech))) + '</div><div class="bd"><b>' + esc(x.title) + '</b><span>' + esc(x.author) + ' · ' + esc(x.school) + '</span></div></div>'; }).join('') + '</div>' : '<div class="center sub">' + L('Жұмыстар жақында пайда болады…', 'Работы скоро появятся…') + '</div>');
+    return head(L('Цифрлық жұмыстар галереясы', 'Галерея цифровых работ')) + '<div style="display:flex;gap:2vw;margin-bottom:1.6vh">' + [[c.total, L('қатысушы', 'участников')], [c.submitted || 0, L('жіберілген жұмыс', 'отправлено работ')], [c.ready || 0, L('дайын ресурс', 'готовых ресурсов')]].map(function (x) { return '<div class="pill" style="font-size:2.2vh"><b>' + x[0] + '</b> ' + x[1] + '</div>'; }).join('') + '</div>' + (g.length ? '<div class="gal">' + g.slice(0, 80).map(function (x, i) { var t = DL.tech(x.tech); return '<div class="card gcard" data-open="' + x.id + '" style="animation-delay:' + (i * 60) + 'ms"><div class="cv" style="background-image:' + (x.cover ? 'url(' + x.cover + ')' : 'linear-gradient(135deg,#EAF2FF,#2563EB)') + ';font-size:2.4vh;font-weight:700;color:#fff">' + (x.cover ? '' : esc(DL.techName(x.tech))) + '</div><div class="bd"><b>' + esc(x.title) + '</b><span>' + esc(x.author) + ' · ' + esc(x.school) + '</span></div></div>'; }).join('') + '</div>' : '<div class="center sub">' + L('Жұмыстар жақында пайда болады…', 'Работы скоро появятся…') + '</div>');
   }
   function scWork() {
     var p = B.st.product; if (!p) return head('') + '<div class="center sub">…</div>';
@@ -144,19 +144,25 @@
     var el = e.target; while (el && el !== document && !(el.getAttribute && (el.getAttribute('data-open') || el.getAttribute('data-act')))) el = el.parentNode;
     if (!el || el === document) return;
     var id = el.getAttribute('data-open'), act = el.getAttribute('data-act');
-    if (id) DL.api('product', { query: { id: id } }).then(function (d) { B.local = { product: d.item }; B.showPrompt = false; render(); });
+    if (id) DL.api('product', { query: { id: id } }).then(function (d) { workOverlay(d.item); });
     if (act === 'back') { B.local = null; B.showPrompt = false; render(); }
     if (act === 'prompt') { B.showPrompt = !B.showPrompt; render(); }
     if (act === 'lessonpick') { B.lessonIdx = +el.getAttribute('data-v'); render(); }
-    if (act === 'lessonfs') {
-      var ls = lessonList(), x = ls[+el.getAttribute('data-v')]; if (!x) return;
-      var ov = document.createElement('div'); ov.id = 'lessonov'; ov.style.cssText = 'position:fixed;inset:0;z-index:50;background:#fff';
-      ov.innerHTML = '<button class="btn sec sm" style="position:absolute;right:16px;top:12px;z-index:2" id="lessonx">✕ ' + L('Жабу', 'Закрыть') + '</button><iframe src="' + esc(x.url) + '" style="width:100%;height:100%;border:0" allowfullscreen></iframe>';
-      document.body.appendChild(ov);
-      document.getElementById('lessonx').onclick = function () { ov.remove(); };
-      setTimeout(function () { var f = ov.querySelector('iframe'); try { f.contentWindow.location.href; } catch (er) {} }, 3000);
-    }
+    if (act === 'lessonfs') { var ls = lessonList(), x = ls[+el.getAttribute('data-v')]; if (x) overlay(x.url, x.title); }
+    if (act === 'demofmt') overlay('/?show=1&fmt=' + encodeURIComponent(el.getAttribute('data-v')) + '#/choose', L('Көрсету режимі', 'Режим показа') + ' · ' + DL.techName(el.getAttribute('data-v')));
   });
+  function workOverlay(p) {
+    var src = p.has_html ? '/app/' + p.id : DL.safeUrl(p.url || '');
+    overlay(src, p.title + ' — ' + p.author, p);
+  }
+  function overlay(url, title, work) {
+    var old = document.getElementById('lessonov'); if (old) old.remove();
+    var ov = document.createElement('div'); ov.id = 'lessonov'; ov.style.cssText = 'position:fixed;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column';
+    ov.innerHTML = '<div style="display:flex;align-items:center;gap:1.2vw;padding:.8vh 1.2vw;border-bottom:1px solid #E2E8F0;background:#F5F9FF"><button class="btn sm" id="lessonx">← ' + L('Шеберлік сабағына оралу', 'Вернуться на мастер-класс') + '</button><b style="font-size:2.2vh;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">' + esc(title || '') + '</b>' + (work && work.prompt ? '<button class="btn sec sm" id="ovprompt">' + L('Промпт', 'Промпт') + '</button>' : '') + (work && work.has_html ? '<a class="btn sec sm" href="/api/download?id=' + work.id + '&kind=html">HTML ↓</a>' : '') + '<a class="btn sec sm" target="_blank" rel="noopener" href="' + esc(url) + '">' + L('Жаңа қойындыда', 'В новой вкладке') + ' ↗</a></div><div style="flex:1;display:flex;min-height:0"><iframe src="' + esc(url) + '" style="flex:1;width:100%;border:0" ' + (work && work.has_html ? 'sandbox="allow-scripts allow-modals allow-forms allow-pointer-lock allow-popups" ' : '') + 'allow="fullscreen; clipboard-write" allowfullscreen></iframe><div id="ovp" style="display:none;width:38vw;overflow:auto;border-left:1px solid #E2E8F0;padding:2vh 1.4vw;white-space:pre-wrap;font-size:1.9vh;background:#F5F9FF"></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById('lessonx').onclick = function () { ov.remove(); B.sig = ''; poll(); };
+    var pb = document.getElementById('ovprompt'); if (pb) pb.onclick = function () { var d = document.getElementById('ovp'); if (d.style.display === 'none') { d.textContent = work.prompt; d.style.display = 'block'; } else d.style.display = 'none'; };
+  }
   document.getElementById('fs').onclick = function () { var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (d.requestFullscreen) d.requestFullscreen(); else if (d.webkitRequestFullscreen) d.webkitRequestFullscreen(); };
 
   function poll() {
@@ -193,6 +199,8 @@
       h += '<button data-hc="gal">' + L('Галерея', 'Галерея') + '</button><button data-hc="wprev">‹</button><button class="gold" data-hc="wnext">' + L('Келесі жұмыс', 'След. работа') + ' ›</button><button data-hc="wrand">' + L('Кездейсоқ', 'Случайно') + '</button>' + (s.board_ref ? '<button data-hc="wprompt">' + L('Промпт', 'Промпт') + '</button><button data-hc="wfull">⛶ ' + L('Жұмыс', 'Работа') + '</button><button data-hc="wqr">QR</button>' : '');
     if (s.stage === 'vote' || s.stage === 'result') h += (s.voting === 'open' ? '<button class="gold" data-hc="vclose">' + L('Дауыс беруді аяқтау', 'Завершить голосование') + '</button>' : '<button class="gold" data-hc="vopen">' + L('Дауыс беруді бастау', 'Начать голосование') + '</button>') + '<button data-hc="res">' + (s.results_shown ? L('Нәтижені жасыру', 'Скрыть итоги') : L('Нәтижені көрсету', 'Показать итоги')) + '</button>';
     if (s.stage === 'end' && s.settings.weekFeedback) h += '<button data-hc="week">' + L('Апталық қорытынды QR', 'QR итогов недели') + '</button>';
+    h += '<button class="gold" data-hc="show">' + L('Өзім көрсетемін', 'Показать самой') + '</button>';
+    if (s.stage === 'register') h += '<button data-hc="reset">' + L('Тест деректерін өшіру', 'Сбросить тест') + '</button>';
     h += '<select data-hc="screen" aria-label="screen"><option value="">' + L('Экран…', 'Экран…') + '</option>' + [['welcome', 'Титул'], ['qr', 'QR тіркеу'], ['stats', 'Статистика'], ['demo', 'Дайын ресурс'], ['groups', 'Іс-шара түрлері'], ['gallery', 'Галерея'], ['voting', 'Дауыс беру'], ['nominations', 'Нәтиже'], ['ustaz', 'Ұстаз Промпт'], ['cloud', 'Ойлар бұлты'], ['thanks', 'Қорытынды'], ['week', 'Апталық қорытынды']].map(function (o) { return '<option value="' + o[0] + '">' + o[1] + '</option>'; }).join('') + '</select>';
     el.innerHTML = h;
   }
@@ -203,6 +211,11 @@
     var m = { toqr: ['a_board', { screen: 'qr' }], prev: s.stage === 'register' || (s.stage === 'discovery' && false) ? ['a_board', { screen: 'welcome' }] : ['a_stage', { dir: 'prev' }], next: ['a_stage', { dir: 'next' }], pause: ['a_timer', { op: 'pause' }], resume: ['a_timer', { op: 'resume' }], tstart: ['a_timer', { op: 'start' }], plus: ['a_timer', { op: 'add', sec: 60 }], minus: ['a_timer', { op: 'add', sec: -60 }],
       gal: ['a_board', { screen: 'gallery' }], wprev: ['a_seq', { dir: 'prev' }], wnext: ['a_seq', { dir: 'next' }], wrand: ['a_random', {}], wprompt: ['a_board', { screen: s.board_screen === 'workprompt' ? 'work' : 'workprompt', ref: ref }], wfull: ['a_board', { screen: s.board_screen === 'workfull' ? 'work' : 'workfull', ref: ref }], wqr: ['a_board', { screen: s.board_screen === 'qrwork' ? 'work' : 'qrwork', ref: ref }],
       vopen: ['a_voting', { voting: 'open' }], vclose: ['a_voting', { voting: 'closed' }], res: ['a_voting', { results_shown: !s.results_shown }], week: ['a_board', { screen: 'week' }] }[a];
+    if (a === 'show') { overlay('/?show=1', L('Көрсету режимі: мен қатысушы ретінде', 'Режим показа: я как участник')); return; }
+    if (a === 'reset') {
+      var pw = window.prompt(L('Барлық қатысушылар мен жұмыстар өшіріледі. Жүргізуші құпиясөзін енгізіңіз', 'Все участники и работы будут удалены. Введите пароль ведущего')); if (!pw) return;
+      DL.api('admin_login', { body: { password: pw } }).then(function () { return DL.api('a_reset', { body: { confirm: 'RESET' } }); }).then(function () { try { localStorage.removeItem('dl_token'); } catch (x) {} B.sig = ''; return poll(); }).catch(function (er) { alert(er.message); }); return;
+    }
     if (m) hcApi(m[0], m[1]);
   });
   document.getElementById('hc').addEventListener('change', function (e) { if (e.target.getAttribute('data-hc') === 'screen' && e.target.value) hcApi('a_board', { screen: e.target.value }); });

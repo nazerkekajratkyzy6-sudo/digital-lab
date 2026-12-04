@@ -314,10 +314,10 @@ H.submit = async (req) => {
   const id = A.rid(8);
   const ex = await one('SELECT id FROM products WHERE participant_id=$1', [p.id]);
   if (ex) {
-    await q(`UPDATE products SET title=$2,subject=$3,grade=$4,tech=$5,ai=$6,description=$7,format=$8,url=$9,html=$10,html_name=$11,cover=COALESCE($12,products.cover),prompt_text=$13,readiness=$14,techs=$15,consent=true,status='submitted',note=NULL,updated_at=now() WHERE participant_id=$1`,
+    await q(`UPDATE products SET title=$2,subject=$3,grade=$4,tech=$5,ai=$6,description=$7,format=$8,url=$9,html=$10,html_name=$11,cover=COALESCE($12,products.cover),prompt_text=$13,readiness=$14,techs=$15,consent=true,status=CASE WHEN products.status='hidden' THEN 'hidden' ELSE 'approved' END,note=NULL,updated_at=now() WHERE participant_id=$1`,
       [p.id, title, s(d.subject, 80), s(d.grade, 20), p.tech, p.ai, s(d.description, 600), d.format === 'offline' ? 'offline' : 'online', url || null, html || null, s(d.html_name, 120), cover || null, prompt, readiness, JSON.stringify(techs)]);
   } else {
-    await q(`INSERT INTO products(id,participant_id,title,subject,grade,tech,ai,description,format,url,html,html_name,cover,prompt_text,consent,readiness,techs) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true,$15,$16)`,
+    await q(`INSERT INTO products(id,participant_id,title,subject,grade,tech,ai,description,format,url,html,html_name,cover,prompt_text,consent,readiness,techs,status) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,true,$15,$16,'approved')`,
       [id, p.id, title, s(d.subject, 80), s(d.grade, 20), p.tech, p.ai, s(d.description, 600), d.format === 'offline' ? 'offline' : 'online', url || null, html || null, s(d.html_name, 120), cover || null, prompt, readiness, JSON.stringify(techs)]);
   }
   await q('UPDATE participants SET consent_publish=true, external=false, manual_status=NULL WHERE id=$1', [p.id]);

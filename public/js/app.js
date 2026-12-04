@@ -486,7 +486,7 @@
         if (S.busy) return; S.busy = true; S.err = ''; render();
         DL.api('register', { body: { name: v('name'), school: v('school', cfg().school || ''), subject: v('subject', L('Математика', 'Математика')), device: (/Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'phone' : 'laptop'), show_name: !!v('showname', true), agree: !!v('agree'), lang: DL.lang } }).then(function (d) {
           DL.lsSet('dl_token', d.token); return DL.api('me');
-        }).then(function (d) { applyData(d); S.busy = false; S.f = {}; go('discovery'); }).catch(fail); break;
+        }).then(function (d) { applyData(d); S.busy = false; S.f = {}; if (!showPick()) go('discovery'); }).catch(fail); break;
       case 'join':
         S.err = ''; DL.api('join', { body: { code: v('code') } }).then(function (d) { DL.lsSet('dl_token', d.token); return DL.api('me'); }).then(function (d) { applyData(d); S.f = {}; go(STAGE_SCREEN[st().stage] || 'discovery'); }).catch(fail); break;
       case 'pick': DL.post('update_me', { tech: val, step: 'generator' }).then(function (d) { applyData(d); go('generator'); }).catch(fail); break;
@@ -521,7 +521,7 @@
         if (S.busy) return; S.busy = true; S.err = ''; render();
         var got = v('got', ''), body = { title: v('title', S.product ? S.product.title : ''), subject: v('psub', m.subject), grade: v('grade', S.product ? S.product.grade : ''), description: v('desc', S.product ? S.product.description : ''), format: m.format, prompt_text: v('ptext', S.prompt ? S.prompt.final_text : ''), consent: !!v('consent'), cover: v('cover'), readiness: got === 'none' ? 'unfinished' : v('ready', (S.product && S.product.readiness && S.product.readiness !== 'unfinished') ? S.product.readiness : 'ready'), techs: String(v('techs', pTechs().join(', '))).split(/[,;]+/).map(function (x) { return x.trim(); }).filter(Boolean) };
         if (got === 'link') body.url = v('url', S.product ? S.product.url : ''); else if (got && got !== 'none') { body.html = v('html'); body.html_name = v('htmlName', 'index.html'); }
-        DL.post('submit', body).then(function (d) { applyData(d); S.busy = false; S.f.consent = false; S.sentOk = (d.product ? '«' + d.product.title + '» — ' : '') + L('жүргізуші тексергеннен кейін галереяда жарияланады.', 'появится в галерее после проверки ведущим.'); DL.toast(L('Жұмыс сақталды', 'Работа сохранена')); render(); window.scrollTo(0, 0); }).catch(function (er) { S.busy = false; if (er.queued) { DL.toast(L('Интернет қалпына келгенде жіберіледі', 'Отправится при восстановлении связи')); render(); } else fail(er); }); break;
+        DL.post('submit', body).then(function (d) { applyData(d); S.busy = false; S.f.consent = false; S.sentOk = (d.product ? '«' + d.product.title + '» — ' : '') + L('галереяда жарияланды.', 'опубликована в галерее.'); DL.toast(L('Жұмыс сақталды', 'Работа сохранена')); render(); window.scrollTo(0, 0); }).catch(function (er) { S.busy = false; if (er.queued) { DL.toast(L('Интернет қалпына келгенде жіберіледі', 'Отправится при восстановлении связи')); render(); } else fail(er); }); break;
       case 'viewprompt': DL.api('product', { query: { id: val } }).then(function (d) { modal('<h3>' + esc(d.item.title) + '</h3><pre class="prompt">' + esc(d.item.prompt || '') + '</pre><div class="row"><button class="btn" data-act="copyp" data-v="' + d.item.id + '">' + L('Көшіру', 'Копировать') + '</button><a class="btn sec" href="/api/download?id=' + d.item.id + '&kind=prompt">' + L('.txt жүктеу', 'Скачать .txt') + '</a></div>'); window._pt = d.item.prompt; }).catch(fail); break;
       case 'copyp': DL.copy(window._pt || '').then(function () { DL.toast(L('Көшірілді', 'Скопировано')); }); break;
       case 'zipwork':
@@ -598,9 +598,15 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { poll(); DL.flush(); } });
 
   /* ---------- старт ---------- */
+  function showPick() {
+    var m = /[?&]fmt=([a-z]+)/.exec(location.search); if (!m || !DL.tech(m[1]) || !S.me) return false;
+    try { history.replaceState(null, '', location.pathname + '?show=1#/generator'); } catch (e) {}
+    DL.post('update_me', { tech: m[1], step: 'generator' }).then(function (d) { applyData(d); go('generator'); }).catch(fail); return true;
+  }
   function start() {
     var hash = (location.hash || '').replace(/^#\/?/, '');
-    if (!DL.token()) { S.screen = hash === 'join' ? 'join' : 'welcome'; DL.api('state').then(function (s) { S.state = s; render(); }).catch(function () { render(); }); render(); return; }
+    var SHOW = /[?&]show=1/.test(location.search);
+    if (!DL.token()) { S.screen = hash === 'join' ? 'join' : 'welcome'; DL.api('state').then(function (s) { S.state = s; if (SHOW) { var c = s.settings || {}; if (!S.f.name) S.f.name = c.author || ''; if (!S.f.school) S.f.school = c.school || ''; S.f.agree = true; S.f.showname = false; } render(); }).catch(function () { render(); }); render(); return; }
     DL.api('me').then(function (d) {
       applyData(d);
       var seen = DL.lsGet('dl_seen_stage');
@@ -608,7 +614,7 @@
       if (d.me.external && S.screen === 'workshop') { DL.api('update_me', { body: { external: false } }).then(applyData).catch(function () {}); }
       ['html', 'promptText', 'ptext', 'url', 'title'].forEach(function (k) { var x = DL.lsGet('dl_f_' + k); if (x) S.f[k] = x; });
       if (S.screen === 'gallery' || S.screen === 'vote') loadGallery();
-      render();
+      render(); showPick();
     }).catch(function (e) { if (e.status === 401) { DL.lsDel('dl_token'); S.screen = 'welcome'; } render(); });
   }
   window.addEventListener('hashchange', function () { var h = (location.hash || '').replace(/^#\/?/, ''); if (S.me && FLOW.indexOf(h) >= 0 && h !== S.screen) { S.screen = h; if (h === 'gallery') loadGallery(); render(); } });
